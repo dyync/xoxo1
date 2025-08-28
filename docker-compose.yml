@@ -82,7 +82,8 @@ services:
     depends_on:
       - redis
     restart: unless-stopped
-    
+
+
   tts:
     build:
       context: ./tts
@@ -107,6 +108,32 @@ services:
       - redis
     restart: unless-stopped
   
+      
+  vid:
+    build:
+      context: ./vid
+    ports:
+      - "1376:1376"
+    networks:
+      - sys_net
+    container_name: container_vid
+    environment:
+      - VID_IP=0.0.0.0
+      - VID_PORT=1375
+      - REDIS_PORT=6379
+      - NVIDIA_VISIBLE_DEVICES=all
+    volumes:
+      - ./vid:/usr/src/app
+      - ./utils:/usr/src/app/utils    
+      - ../logs:/usr/src/app/logs
+      - /models:/models
+      - /tmp:/tmp
+    runtime: nvidia
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+    
   vllm:
     build:
       context: ./vllm
